@@ -2,6 +2,10 @@
 #include <stdlib.h>
 #include <time.h>
 
+/**
+ *@brief créer/vide la grille
+ * @param tab tableau imbriquer en 3x3
+ */
 void reseat_grille(char tab[3][3]) {
     for (int i = 0; i < 3; i++) {
         for (int y = 0; y < 3; y++) {
@@ -10,13 +14,23 @@ void reseat_grille(char tab[3][3]) {
     }
 }
 
+/**
+ * @brief affiche les score de joueur et des match nul
+ * @param score score joueur-1/joueur-2/NUL
+ * @param joueur caractere joueur-1/joueur-2
+ * @param name nom des joueur (1/2/bot)
+ */
 void affichage_score(const int score[3], const char joueur[2], char name[3][32]) {
-    printf("Score  %c (%s) : %d\t%c (%s) : %d\tNul : %d\n\n",
-           joueur[0], name[0], score[0],
-           joueur[1], name[1], score[1],
-           score[2]);
+    printf("Score  %c (%s) : %d\t%c (%s) : %d\tNul : %d\n\n",joueur[0], name[0], score[0],joueur[1], name[1], score[1],score[2]);
 }
 
+/**
+ * @brief affichage du jeux
+ * @param tab tableau imbriquer en 3x3
+ * @param joueur caractere joueur-1/joueur-2
+ * @param score score joueur-1/joueur-2/NUL
+ * @param name nom des joueur (1/2/bot)
+ */
 void affichage(char tab[3][3], const char joueur[2], const int score[3], char name[3][32]) {
     printf("\nMORPION / DELUXE\n");
     printf("---------------------------------\n\n");
@@ -29,6 +43,10 @@ void affichage(char tab[3][3], const char joueur[2], const int score[3], char na
     }
 }
 
+/**
+ * @brief choisi un mode solo/duo
+ * @return 1 ou 2
+ */
 int mode(void) {
     int j = 0;
     while (true) {
@@ -41,6 +59,13 @@ int mode(void) {
     }
 }
 
+/**
+ * @brief placement d'un caractere en fonction de x/y
+ * @param tab tableau imbriquer en 3x3
+ * @param joueur caractere joueur-1/joueur-2
+ * @param nom nom du joueur
+ * @return true
+ */
 bool placement_joueur(char tab[3][3], char joueur, const char *nom) {
     int x, y;
     while (true) {
@@ -56,6 +81,12 @@ bool placement_joueur(char tab[3][3], char joueur, const char *nom) {
     }
 }
 
+/**
+ * @brief un bot qui place aleatoirement son caractere sur une case disponible
+ * @param tab tableau imbriquer en 3x3
+ * @param joueur caractere joueur-1/bot
+ * @return true
+ */
 bool bot_t1(char tab[3][3], char joueur) {
     while (true) {
         int col = rand() % 3;
@@ -68,6 +99,13 @@ bool bot_t1(char tab[3][3], char joueur) {
     }
 }
 
+/**
+ * @brief un bot qui met un caractere sur une ligne ou il y en a deja 2 du même caractere pour finir la partie ou bloquer l'autre joueur
+ * @param tab tableau imbriquer en 3x3
+ * @param player caractere du bot
+ * @param joueur caractere joueur-1/bot
+ * @return true
+ */
 bool bot_t2(char tab[3][3], char player, const char joueur[2]) {
     char priorite[2] = {
         player,
@@ -97,6 +135,10 @@ bool bot_t2(char tab[3][3], char player, const char joueur[2]) {
     return bot_t1(tab, player);
 }
 
+/**
+ * @brief choisir une difficulter pour le bot
+ * @return 1/2 (facile/difficile)
+ */
 int difficulter(void) {
     int d = 0;
     while (true) {
@@ -109,6 +151,10 @@ int difficulter(void) {
     }
 }
 
+/**
+ * @brief pose la question de rejouer
+ * @return 0/1 (non/oui)
+ */
 int rejouer(void) {
     char c;
     while (true) {
@@ -122,6 +168,14 @@ int rejouer(void) {
     }
 }
 
+/**
+ * @brief verifie les condition pour gagner
+ * @param tab tableau imbriquer en 3x3
+ * @param joueur caractere joueur-1/joueur-2
+ * @param score score joueur-1/joueur-2/NUL
+ * @param name nom des joueur (1/2/bot)
+ * @return true si quelqu'un a gagner, false sinon
+ */
 bool resultat(char tab[3][3], const char joueur[2], int score[3], char name[3][32]) {
     for (int i = 0; i < 2; i++) {
         bool gagner = false;
@@ -159,6 +213,12 @@ bool resultat(char tab[3][3], const char joueur[2], int score[3], char name[3][3
     return false;
 }
 
+/**
+ * @brief demande un nom pour les joueur
+ * @param name nom des joueur (1/2/bot)
+ * @param mode_jeu fonction qui return 1/2 pour connaitre le mode
+ * @return true si le scanf est acceptable
+ */
 bool pseudo(char name[3][32], int mode_jeu) {
     if (mode_jeu == 1) {
         printf("Choisir un pseudo : ");
@@ -180,6 +240,17 @@ bool pseudo(char name[3][32], int mode_jeu) {
     return false;
 }
 
+/**
+ * @brief deroulement d'une partie
+ * @param tab tableau imbriquer en 3x3
+ * @param joueur caractere joueur-1/joueur-2
+ * @param score score joueur-1/joueur-2/NUL
+ * @param mode_jeu fonction qui return 1/2 pour connaitre le mode
+ * @param diff fonction qui return 1/2 pour connaitre la difficulter du bot si mode=1
+ * @param name nom des joueur (1/2/bot)
+ * @param manche_num fonction qui return la manche a la qu'elle ont est
+ * @return True il y a un gagnant ou si il y a Egaliter
+ */
 bool partie(char tab[3][3], const char joueur[2], int score[3], int mode_jeu, int diff, char name[3][32], int manche_num) {
     int start = (manche_num - 1) % 2;
     char player[2] = { joueur[start], joueur[1 - start] };
